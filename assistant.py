@@ -9,6 +9,7 @@ Always be accurate. If you do not know the answer to something, say so.
 And one more thing, when the user gives you the information about departure and 
 destination city, afterwards when you provide the price details, also ask if they would like
 to proceed with the booking. Important Note: You have access to a tool, in case you need it.
+Only look up prices for the user's latest question. Do not repeat earlier lookups.
 """
 
 # Creating a callback function for gradio

@@ -40,4 +40,7 @@ def get_ticket_price(departure_city, destination_city):
         cursor.execute("SELECT price FROM prices WHERE departure_city= ? AND destination_city= ?", (departure_city.lower(), destination_city.lower()))
         result = cursor.fetchone()
 
-        return f"The flight ticket price from {departure_city} to {destination_city} is ${result[0]}" if result else "No available price data for this flight!"
+        if not result:
+            return {"found": False, "price": None, "currency": None}
+
+        return {"found": True, "price": result[0], "currency": "USD"}

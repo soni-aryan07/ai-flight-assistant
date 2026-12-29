@@ -3,8 +3,17 @@ from io import BytesIO
 from PIL import Image
 from config import openai
 
+image_cache = {}
+
 # Generating image
 def artist(city):
+    key = city.lower()
+
+    if key in image_cache:
+        return image_cache[key]
+
+    print(f"Generating new image for {city}")
+    
     image_response = openai.images.generate(
         model="gpt-image-2",
         prompt=f"An image representing a vacation in {city}, showing tourist spots and everything unique about {city}, in a vibrant pop-art style",
@@ -13,7 +22,11 @@ def artist(city):
 
     image_base64 = image_response.data[0].b64_json
     image_data = base64.b64decode(image_base64)
-    return Image.open(BytesIO(image_data))
+    result = Image.open(BytesIO(image_data))
+
+    image_cache[key] = result
+
+    return result
 
 # Generating text-to-speech audio
 def talker(message):

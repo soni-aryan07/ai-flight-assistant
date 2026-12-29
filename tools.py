@@ -25,6 +25,7 @@ tool = [{"type": "function", "function": price_function}]
 tool
 
 def handle_tool_calls_and_return_cities(message):
+    print(f"Claude asked for {len(message.tool_calls)} tool call(s)")
     responses = []
     cities = []
     for tool_call in message.tool_calls:
@@ -34,11 +35,12 @@ def handle_tool_calls_and_return_cities(message):
             destination_city = args.get('destination_city')
             price_details = get_ticket_price(departure_city, destination_city)
 
-            cities.append(destination_city)
+            if price_details["found"]:
+                cities.append(destination_city)
 
             responses.append({
                 'role': 'tool',
-                'content': price_details,
+                'content': json.dumps(price_details),
                 'tool_call_id': tool_call.id
             })
     return responses, cities
