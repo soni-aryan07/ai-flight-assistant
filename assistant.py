@@ -2,6 +2,8 @@ from config import anthropic, MODEL
 from tools import tool, handle_tool_calls_and_return_cities
 from media import artist, talker
 
+ERROR_REPLY = "Sorry, I can't answer right now. Please try again in a few minutes."
+
 system_prompt = """
 You are a helpful assistant for an airline called JetFly.
 Give short, courteous answers. No more than 1 sentence.
@@ -30,7 +32,7 @@ def ask_claude(history):
         reply = response.choices[0].message.content
     except Exception as e:
         print(f"Claude failed: {e}")
-        reply = "Sorry, I can't answer right now. Please try again in a few minutes."
+        reply = ERROR_REPLY
         cities = []
 
     return reply, cities

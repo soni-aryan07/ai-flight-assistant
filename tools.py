@@ -9,11 +9,11 @@ price_function = {
         "properties": {
             "departure_city": {
                 "type": "string",
-                "description": "The city that the user wants to travel from."
+                "description": "The city the user wants to travel from, as a full English name, e.g. 'New York' instead of 'NYC'."
             },
             "destination_city": {
                 "type": "string",
-                "description": "The city that the user wants to travel to."
+                "description": "The city the user wants to travel to, as a full English name, e.g. 'New York' instead of 'NYC'."
             },
 
         },
