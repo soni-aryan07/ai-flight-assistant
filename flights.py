@@ -1,4 +1,4 @@
-# SerpApi flight search goes here later
+#SerpAPI
 import os, json, requests
 from dotenv import load_dotenv
 
@@ -16,11 +16,20 @@ def search_flights(departure_code, destination_code, date):
     }
 
     r = requests.get("https://serpapi.com/search", params=params, timeout=30)
+
+    if r.status_code != 200:
+        print(f"SerpApi returned status {r.status_code}")
+        raise RuntimeError("Flight search failed")
+
     return r.json()
 
 def get_flight_price(departure_code, destination_code, date):
-    data = search_flights(departure_code, destination_code, date)
-
+    try:
+        data = search_flights(departure_code, destination_code, date)
+    except Exception as e:
+        print(type(e).__name__)
+        return {"found": False, "price": None, "currency": None, "error": "Flight search is unavailable right now"}
+    
     options = data.get("best_flights", []) + data.get("other_flights", [])
     options = [o for o in options if "price" in o]     # skip any without a price
 

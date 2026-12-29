@@ -16,9 +16,9 @@ def artist(city):
     print(f"Generating new image for {city}")
 
     image_response = openai.images.generate(
-        model="gpt-image-2",
-        prompt=f"An image representing a vacation in {city}, showing tourist spots and everything unique about {city}, in a vibrant pop-art style",
-        size="1024x1024"
+        model = "gpt-image-2",
+        prompt = f"A vibrant pop-art travel poster of {city}, showing its famous landmarks, architecture and food. No people, no characters, no brand names or logos.",
+        size = "1024x1024"
     )
 
     image_base64 = image_response.data[0].b64_json

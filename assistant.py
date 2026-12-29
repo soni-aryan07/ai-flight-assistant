@@ -1,10 +1,11 @@
 from config import anthropic, MODEL
 from tools import tool, handle_tool_calls_and_return_cities
 from media import artist, talker
+from datetime import date
 
 ERROR_REPLY = "Sorry, I can't answer right now. Please try again in a few minutes."
 
-system_prompt = """
+SYSTEM_PROMPT = """
 You are a helpful assistant for an airline called JetFly.
 Give short, courteous answers. No more than 1 sentence.
 Always be accurate. If you do not know the answer to something, say so.
@@ -15,7 +16,8 @@ You can only look up prices. You cannot make bookings, and you must never offer 
 
 
 def ask_claude(history):
-    messages = [{'role': 'system', 'content': system_prompt}] + history
+    today = f"\nToday's date is {date.today()}."
+    messages = [{'role': 'system', 'content': SYSTEM_PROMPT + today}] + history
     cities = []
 
     try:
