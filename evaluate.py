@@ -1,3 +1,4 @@
+import re
 import tools
 from assistant import ask_claude, ERROR_REPLY
 
@@ -36,9 +37,11 @@ passed = 0
 for test in tests:
     reply, cities = ask_claude([{"role": "user", "content": test["question"]}])
 
+    numbers = re.findall(r"\d+", reply.replace(",", "").replace(".", ""))
+
     ok = cities == test["cities"] and reply != ERROR_REPLY
     if test["price"] is not None:
-        ok = ok and str(test["price"]) in reply.replace(",", "").replace(".", "")
+        ok = ok and str(test["price"]) in numbers
 
     if ok:
         passed += 1

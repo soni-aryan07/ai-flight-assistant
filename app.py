@@ -1,5 +1,9 @@
+import os
+from dotenv import load_dotenv
 import gradio as gr
 from assistant import chat
+
+load_dotenv(override=True)
 
 # Function to show messages in the chatbot
 def put_message_in_chatbot(message, history):
@@ -22,4 +26,4 @@ with gr.Blocks() as ui:
         fn= chat, inputs= [chatbot], outputs= [chatbot, audio_output, image_output]
     )
 
-ui.launch(inbrowser=True, auth= (('Aryan', 'biscuits')))
+ui.launch(inbrowser=True, auth= ((os.getenv("APP_USER"), os.getenv("APP_PASSWORD"))))
