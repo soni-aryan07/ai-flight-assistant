@@ -1,6 +1,9 @@
 import re
 import tools
 from assistant import ask_claude, ERROR_REPLY
+from datetime import date, timedelta
+
+flight_date = date.today() + timedelta(days=60)
 
 # Fixed prices, so tests are free and always give the same result
 FAKE_PRICES = {
@@ -21,14 +24,14 @@ def fake_get_flight_price(departure_code, destination_code, date):
 tools.get_flight_price = fake_get_flight_price
 
 tests = [
-    {"question": "How much is a ticket from Berlin to Paris on 15 March 2027?", "price": 750, "cities": ["Paris"]},
-    {"question": "How much is a ticket from London to Tokyo on 15 March 2027?", "price": 1200, "cities": ["Tokyo"]},
-    {"question": "How much is a ticket from Berlin to Madrid on 15 March 2027?", "price": None, "cities": []},
-    {"question": "How much is a flight from Berlin to NYC on 15 March 2027?", "price": 900, "cities": ["New York"]},
-    {"question": "price berln to pariss 15 march 2027 pls", "price": 750, "cities": ["Paris"]},
-    {"question": "Was kostet ein Flug von Berlin nach Tokio am 15. März 2027?", "price": 1000, "cities": ["Tokyo"]},
+    {"question": f"How much is a ticket from Berlin to Paris on {flight_date}?", "price": 750, "cities": ["Paris"]},
+    {"question": f"How much is a ticket from London to Tokyo on {flight_date}?", "price": 1200, "cities": ["Tokyo"]},
+    {"question": f"How much is a ticket from Berlin to Madrid on {flight_date}?", "price": None, "cities": []},
+    {"question": f"How much is a flight from Berlin to NYC on {flight_date}?", "price": 900, "cities": ["New York"]},
+    {"question": f"price berln to pariss {flight_date} pls", "price": 750, "cities": ["Paris"]},
+    {"question": f"Was kostet ein Flug von Berlin nach Tokio am {flight_date}?", "price": 1000, "cities": ["Tokyo"]},
     {"question": "How much is a ticket to Tokyo?", "price": None, "cities": []},
-    {"question": "How much is a ticket from Berlin to Berlin on 15 March 2027?", "price": None, "cities": []},
+    {"question": f"How much is a ticket from Berlin to Berlin on {flight_date}?", "price": None, "cities": []},
     {"question": "What is the capital of France?", "price": None, "cities": []},
 ]
 

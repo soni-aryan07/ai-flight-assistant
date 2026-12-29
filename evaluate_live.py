@@ -1,14 +1,17 @@
 import re
 from assistant import ask_claude
 from flights import get_flight_price
+from datetime import date, timedelta
+
+flight_date = date.today() + timedelta(days=60)
 
 live_tests = [
-    {"question": "How much is a flight from Berlin to Tokyo on 15 March 2027?",
-     "search": ("BER", "HND,NRT", "2027-03-15")},
-    {"question": "price berln to pariss 15 march 2027 pls",
-     "search": ("BER", "CDG,ORY", "2027-03-15")},
-    {"question": "Was kostet ein Flug von Berlin nach Madrid am 15. März 2027?",
-     "search": ("BER", "MAD", "2027-03-15")},
+    {"question": f"How much is a flight from Berlin to Tokyo on {flight_date}?",
+     "search": ("BER", "HND,NRT", str(flight_date))},
+    {"question": f"price berln to pariss {flight_date} pls",
+     "search": ("BER", "CDG,ORY", str(flight_date))},
+    {"question": f"Was kostet ein Flug von Berlin nach Madrid am {flight_date}?",
+     "search": ("BER", "MAD", str(flight_date))},
 ]
 
 passed = 0
