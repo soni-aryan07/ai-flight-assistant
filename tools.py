@@ -1,0 +1,44 @@
+import json
+from database import get_ticket_price
+
+price_function = {
+    "name": "get_ticket_price",
+    "description": "Get the flight price from departure city to destination_city",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "departure_city": {
+                "type": "string",
+                "description": "The city that the user wants to travel from."
+            },
+            "destination_city": {
+                "type": "string",
+                "description": "The city that the user wants to travel to."
+            },
+
+        },
+        "required": ["departure_city", "destination_city"],
+        "additionalproperties": False
+    }
+}
+tool = [{"type": "function", "function": price_function}]
+tool
+
+def handle_tool_calls_and_return_cities(message):
+    responses = []
+    cities = []
+    for tool_call in message.tool_calls:
+        if tool_call.function.name == "get_ticket_price":
+            args = json.loads(tool_call.function.arguments)
+            departure_city = args.get('departure_city')
+            destination_city = args.get('destination_city')
+            price_details = get_ticket_price(departure_city, destination_city)
+
+            cities.append(destination_city)
+
+            responses.append({
+                'role': 'tool',
+                'content': price_details,
+                'tool_call_id': tool_call.id
+            })
+    return responses, cities
