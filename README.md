@@ -3,9 +3,10 @@
 Ask for a flight in plain language and get the cheapest one-way price as text and speech, together with a generated picture of the destination.
 
 > "How much is a flight from Berlin to Tokyo on 15 March?"
+>
 > "The cheapest one-way flight from Berlin to Tokyo on 15 March 2027 costs €664."
 
-![The assistant showing a flight price and an image of Tokyo](assets/screenshot.png)
+![The assistant answering in English and German, with an image of New York](assets/screenshot.png)
 
 [Watch the demo video](https://youtu.be/V8ZapLwfIPk)
 
