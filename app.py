@@ -21,9 +21,11 @@ with gr.Blocks() as ui:
 
     with gr.Row():
         message = gr.Textbox(label='Chat with our AI Assistant')
+        memory = gr.State([])
 
     message.submit(fn= put_message_in_chatbot, inputs= [message, chatbot], outputs= [message, chatbot]).then(
-        fn= chat, inputs= [chatbot], outputs= [chatbot, audio_output, image_output]
+        fn= chat, inputs= [chatbot, memory], outputs= [chatbot, audio_output, image_output, memory]
     )
+    chatbot.clear(lambda: [], outputs= memory)
 
 ui.launch(inbrowser=True, auth= ((os.getenv("APP_USER"), os.getenv("APP_PASSWORD"))))

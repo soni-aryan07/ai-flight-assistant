@@ -6,7 +6,7 @@ from datetime import date
 ERROR_REPLY = "Sorry, I can't answer right now. Please try again in a few minutes."
 
 SYSTEM_PROMPT = """
-You are a helpful assistant for an airline called JetFly.
+You are a helpful assistant that finds flight prices.
 Give short, courteous answers. No more than 1 sentence.
 Always be accurate. If you do not know the answer to something, say so.
 Use your tool to look up ticket prices. Never guess a price.
@@ -17,19 +17,19 @@ You can only look up prices. You cannot make bookings, and you must never offer 
 
 def ask_claude(history):
     today = f"\nToday's date is {date.today()}."
-    messages = [{'role': 'system', 'content': SYSTEM_PROMPT + today}] + history
+    system = [{'role': 'system', 'content': SYSTEM_PROMPT + today}]
     cities = []
 
     try:
-        response = anthropic.chat.completions.create(model=MODEL, messages=messages, tools=tool)
+        response = anthropic.chat.completions.create(model=MODEL, messages=system + history, tools=tool)
 
         while response.choices[0].finish_reason == "tool_calls":
             message = response.choices[0].message
             responses, new_cities = handle_tool_calls_and_return_cities(message)
             cities.extend(new_cities)
-            messages.append(message)
-            messages.extend(responses)
-            response = anthropic.chat.completions.create(model=MODEL, messages=messages, tools=tool)
+            history.append(message)         # remember the tool call
+            history.extend(responses)       # remember its result
+            response = anthropic.chat.completions.create(model=MODEL, messages=system + history, tools=tool)
 
         reply = response.choices[0].message.content
     except Exception as e:
@@ -37,14 +37,16 @@ def ask_claude(history):
         reply = ERROR_REPLY
         cities = []
 
+    history.append({"role": "assistant", "content": reply})
     return reply, cities
 
 
-def chat(history):
+def chat(history, memory):
     history = [{'role': h['role'], 'content': h['content']} for h in history]
+    memory = memory + [history[-1]]         # add the user's new message
     image = None
 
-    reply, cities = ask_claude(history)      # job 1 happens here
+    reply, cities = ask_claude(memory)
     history += [{"role": "assistant", "content": reply}]
 
     try:
@@ -52,12 +54,11 @@ def chat(history):
     except Exception as e:
         print(f"Voice failed: {e}")
         voice = None
-    
+
     if cities:
         try:
             image = artist(cities[0])
         except Exception as e:
             print(f"Image failed: {e}")
-            image = None
 
-    return history, voice, image
+    return history, voice, image, memory
