@@ -20,26 +20,42 @@ def chat(history):
     cities = []
     image = None
 
-    response = anthropic.chat.completions.create(
-        model = MODEL,
-        messages = messages, 
-        tools = tool
-    )
+    try:
+        response = anthropic.chat.completions.create(
+            model = MODEL,
+            messages = messages, 
+            tools = tool
+        )
 
-    while response.choices[0].finish_reason == "tool_calls":
-        message = response.choices[0].message
-        responses, cities = handle_tool_calls_and_return_cities(message)
-        messages.append(message)
-        messages.extend(responses)
+        while response.choices[0].finish_reason == "tool_calls":
+            message = response.choices[0].message
+            responses, new_cities = handle_tool_calls_and_return_cities(message)
+            messages.append(message)
+            messages.extend(responses)
+            cities.extend(new_cities)
 
-        response = anthropic.chat.completions.create(model= MODEL, messages= messages, tools= tool)
+            response = anthropic.chat.completions.create(model= MODEL, messages= messages, tools= tool)
     
-    reply = response.choices[0].message.content
+        reply = response.choices[0].message.content
+    except Exception as e:
+        print(f"Claude failed: {e}")
+        reply = "Sorry, I can't answer right now. Please try again in a few minutes."
+        cities = []
+
+
     history += [{"role":"assistant", "content":reply}]
 
-    voice = talker(reply)
+    try:
+        voice = talker(reply)
+    except Exception as e:
+        print(f"Voice failed: {e}")
+        voice = None
 
     if cities:
-        image = artist(cities[0])
+        try:
+            image = artist(cities[0])
+        except Exception as e:
+            print(f"Image failed: {e}")
+            image = None
     
     return history, voice, image

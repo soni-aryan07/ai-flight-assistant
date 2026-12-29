@@ -3,17 +3,18 @@ from io import BytesIO
 from PIL import Image
 from config import openai
 
+# save the image
 image_cache = {}
 
 # Generating image
 def artist(city):
     key = city.lower()
 
-    if key in image_cache:
-        return image_cache[key]
+    if key in image_cache: 
+        return image_cache[key]    #Checking if the image already exists and then exit the function without any new API call
 
     print(f"Generating new image for {city}")
-    
+
     image_response = openai.images.generate(
         model="gpt-image-2",
         prompt=f"An image representing a vacation in {city}, showing tourist spots and everything unique about {city}, in a vibrant pop-art style",
